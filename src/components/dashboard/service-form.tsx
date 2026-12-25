@@ -48,7 +48,12 @@ export function ServiceForm({
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
 
   return (
-    <form onSubmit={submitKeeping(action)} className="flex max-w-form flex-col gap-5" noValidate>
+    <form
+      data-early="form"
+      onSubmit={submitKeeping(action)}
+      className="flex max-w-form flex-col gap-5"
+      noValidate
+    >
       {state && !state.ok ? <FormProblem on={state}>{state.message}</FormProblem> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Input

@@ -14,6 +14,8 @@ const state = vi.hoisted(() => ({
   },
 }));
 
+// A server part that reads the request; tests/e2e/early-taps.spec.ts covers it.
+vi.mock("@/components/early/early-taps", () => ({ EarlyTaps: () => null }));
 vi.mock("@/env", () => ({ env: { DEMO_MODE: false } }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("next/navigation", () => ({

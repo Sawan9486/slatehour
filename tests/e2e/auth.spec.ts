@@ -2,21 +2,12 @@
 // placeholder, sign-out, redirects, tenant IDs planted in the request, the rate-limit message,
 // axe at phone and desktop width, and (last) that nothing left this machine meanwhile.
 import { readFileSync } from "node:fs";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { seriousViolations } from "./axe";
 import pg from "pg";
 import { tenantPublicBySlug } from "../../src/lib/db/lookup";
 
 test.describe.configure({ mode: "serial" });
-
-async function seriousViolations(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
-    .analyze();
-  return results.violations
-    .filter((v) => v.impact === "serious" || v.impact === "critical")
-    .map((v) => `${v.impact}: ${v.id} ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
-}
 
 let ipCounter = 10;
 /** Each test signs in from its own address (local mode trusts a single x-forwarded-for). */

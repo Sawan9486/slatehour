@@ -75,7 +75,12 @@ export function NewBookingForm({
     times.unshift({ value: time, label: formatClock(time) });
 
   return (
-    <form onSubmit={submitKeeping(action)} className="flex flex-col gap-5" noValidate>
+    <form
+      data-early="form"
+      onSubmit={submitKeeping(action)}
+      className="flex flex-col gap-5"
+      noValidate
+    >
       {state && !state.ok ? (
         <FormProblem on={state} className="flex flex-col gap-3">
           <p>{state.message}</p>

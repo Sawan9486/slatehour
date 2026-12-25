@@ -132,7 +132,9 @@ export function TimePicker(props: TimePickerProps) {
     props.initialStart ? dayOf(props.initialStart, tenantZone) : undefined,
   );
   const day = chosenDay && byDay.has(chosenDay) ? chosenDay : firstOpen;
-  const selected = start && slots.some((s) => s.start === start) ? start : undefined;
+  // By the moment, not the text: the page writes a start in UTC, the availability answer with the
+  // business's offset, and a time tapped early can meet the other list.
+  const selected = start && slots.find((s) => Date.parse(s.start) === Date.parse(start))?.start;
 
   const strip: StripDay[] = days.map((d) => ({
     ...d,

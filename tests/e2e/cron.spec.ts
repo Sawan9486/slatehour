@@ -39,7 +39,7 @@ test("the script runs a job and the outbox says when", async ({ page, request })
   await page.setExtraHTTPHeaders({ "x-forwarded-for": "198.51.100.241" });
   await page.goto("/signin?next=/dashboard/juniper-row/outbox");
   await page.getByRole("button", { name: /Sign in as Dana/ }).click();
-  await page.waitForURL(/outbox/);
+  await page.waitForURL((url) => url.pathname === "/dashboard/juniper-row/outbox");
   await expect(page.getByText(/^Reminders ran (just now|1 min ago) · \d+ sent$/)).toBeVisible();
   await expect(page.getByText(/^Expire holds ran (just now|1 min ago)$/)).toBeVisible();
 });

@@ -90,7 +90,12 @@ export function WeekEditor({
   }
 
   return (
-    <form onSubmit={submitKeeping(action)} className="flex flex-col gap-4" noValidate>
+    <form
+      data-early="form"
+      onSubmit={submitKeeping(action)}
+      className="flex flex-col gap-4"
+      noValidate
+    >
       {state && !state.ok ? <FormProblem on={state}>{state.message}</FormProblem> : null}
       <ul className="flex flex-col border-t border-rule">
         {WEEKDAYS.map(([day, name]) => {

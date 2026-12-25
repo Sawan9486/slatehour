@@ -44,7 +44,12 @@ export function FindForm({
   }
   const problem = state?.answer === "limited" || state?.answer === "error" ? state.answer : null;
   return (
-    <form onSubmit={submitKeeping(dispatch)} noValidate className="flex flex-col gap-5">
+    <form
+      data-early="form"
+      onSubmit={submitKeeping(dispatch)}
+      noValidate
+      className="flex flex-col gap-5"
+    >
       <p>Enter your email and we&apos;ll send links to your upcoming appointments.</p>
       {problem ? (
         <p role="alert" className="border-l-3 border-error bg-error-wash px-4 py-3 text-sm">

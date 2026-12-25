@@ -230,6 +230,18 @@
   background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
 }
 
+/* A control tapped before the page's scripts were ready (components/early): it shows at once that
+   the tap counts, and the app answers as soon as it runs. */
+[data-tapped][role="radio"] {
+  border-color: var(--tenant-accent);
+  box-shadow: inset 0 0 0 2px var(--tenant-accent);
+}
+button[data-tapped],
+form[data-tapped] [type="submit"] {
+  cursor: wait;
+  opacity: 0.6;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

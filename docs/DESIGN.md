@@ -200,6 +200,7 @@ Each page is built differently. No two consecutive sections share the same struc
 - Staff chooser row, then the date strip (dates in Newsreader, weekdays in small caps), then slots grouped Morning / Afternoon / Evening in a 4-column ticket grid (3 on mobile).
 - Time zone line under the strip: "Times in Central Time (Austin)" with the toggle (F20).
 - Mobile: sticky bottom bar with the chosen time and "Continue".
+- A person, day or time tapped before the scripts have loaded gets an accent outline at once and is chosen as soon as the page runs.
 
 **Details (`/b/{slug}/details`)**
 - Single 560px column. Form on the left on desktop; the policy card on the right set like the back of an appointment card. Deposit summary at the bottom with "Demo: no real payments".

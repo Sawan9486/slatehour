@@ -56,7 +56,11 @@ export function DemoSignIn({
           <li key={a.key} className="border-b border-rule">
             <button
               type="button"
-              onClick={() => void signIn(a.key, a.next)}
+              data-early="sign-in"
+              onClick={(e) => {
+                e.preventDefault();
+                void signIn(a.key, a.next);
+              }}
               disabled={busy !== null}
               aria-busy={busy === a.key || undefined}
               className="flex min-h-12 w-full items-center justify-between gap-4 px-2 py-3 text-left hover:bg-paper-sunk focus-visible:focus-ring disabled:cursor-wait"
@@ -152,7 +156,12 @@ export function MagicLinkForm({
     );
   }
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate={false} className="space-y-4">
+    <form
+      data-early="form"
+      onSubmit={(e) => void submit(e)}
+      noValidate={false}
+      className="space-y-4"
+    >
       <Input
         id={`${id}-email`}
         name="email"

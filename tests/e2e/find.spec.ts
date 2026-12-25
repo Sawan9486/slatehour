@@ -44,7 +44,8 @@ test("the same page for an address with bookings and one without", async ({ page
   // Only the business sees the email, and only for the address with bookings.
   await page.goto("/signin?next=/dashboard/stonecrop/outbox");
   await page.getByRole("button", { name: /Sign in as Hannah/ }).click();
-  await page.waitForURL(/outbox/);
+  // By path: the sign-in address holds "outbox" too, in ?next=.
+  await page.waitForURL((url) => url.pathname === "/dashboard/stonecrop/outbox");
   await page.goto("/dashboard/stonecrop/outbox?kind=manage_links");
   await expect(page.getByText("Faye Finder").first()).toBeVisible();
   await expect(page.getByText(/nobody\.here/)).toHaveCount(0);

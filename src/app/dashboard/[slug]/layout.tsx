@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { connection } from "next/server";
 import { PastDueBanner } from "@/components/dashboard/past-due-banner";
 import { DashboardShell } from "@/components/dashboard/shell";
+import { EarlyTaps } from "@/components/early/early-taps";
 import { DemoBanner } from "@/components/ui/demo-banner";
 import { ToastProvider } from "@/components/ui/toast";
 import { env } from "@/env";
@@ -35,6 +36,7 @@ export default async function DashboardLayout({ children, params }: Props) {
   });
   return (
     <>
+      <EarlyTaps />
       <DemoBanner />
       <PastDueBanner
         due={pastDue(facts.tenant, now)}

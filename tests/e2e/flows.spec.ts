@@ -129,12 +129,12 @@ test("from the home page: book as a client, then open the owner's demo in one cl
   }
   await expect(page.locator("#prices")).toContainText("$29");
   await page.getByRole("link", { name: "Book as a client" }).click();
-  await page.waitForURL("**/b/juniper-row");
+  await page.waitForURL((url) => url.pathname === "/b/juniper-row");
   await book(page, /Men's cut/, "Hollis");
 
   await page.goto("/");
   await page.getByRole("link", { name: "Open the owner’s demo" }).click();
-  await page.waitForURL("**/dashboard/juniper-row");
+  await page.waitForURL((url) => url.pathname === "/dashboard/juniper-row");
   await expect(page.getByText("Dana, owner").first()).toBeVisible();
 });
 
@@ -219,7 +219,7 @@ test("the owner marks someone who didn't come as a no-show", async ({ page }) =>
   await shift(id, new Date(Date.now() - 2 * 3_600_000));
   await page.goto("/signin?next=/dashboard/stonecrop");
   await page.getByRole("button", { name: /Sign in as Hannah/ }).click();
-  await page.waitForURL("**/dashboard/stonecrop");
+  await page.waitForURL((url) => url.pathname === "/dashboard/stonecrop");
   await page.waitForLoadState("networkidle");
   await page.goto(`/dashboard/stonecrop/bookings/${id}`);
   await page.getByRole("button", { name: "No-show" }).click();
@@ -257,7 +257,7 @@ test("the hourly job writes tomorrow's reminder; without the secret it does noth
 
   await page.goto("/signin?next=/dashboard/stonecrop/outbox");
   await page.getByRole("button", { name: /Sign in as Hannah/ }).click();
-  await page.waitForURL("**/dashboard/stonecrop/outbox");
+  await page.waitForURL((url) => url.pathname === "/dashboard/stonecrop/outbox");
   await page.waitForLoadState("networkidle");
   await page.goto("/dashboard/stonecrop/outbox?kind=reminder&q=walker");
   await expect(page.getByText("Wendell Walker").first()).toBeVisible();

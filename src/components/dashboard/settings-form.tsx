@@ -56,7 +56,12 @@ export function SettingsForm({
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
 
   return (
-    <form onSubmit={submitKeeping(action)} className="flex max-w-form flex-col gap-10" noValidate>
+    <form
+      data-early="form"
+      onSubmit={submitKeeping(action)}
+      className="flex max-w-form flex-col gap-10"
+      noValidate
+    >
       {state && !state.ok ? <FormProblem on={state}>{state.message}</FormProblem> : null}
 
       <section aria-labelledby="st-details" className="flex flex-col gap-5">

@@ -2,6 +2,7 @@ import { DemoBanner } from "@/components/ui/demo-banner";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { DemoSignIn, MagicLinkForm } from "@/components/auth/sign-in-forms";
+import { EarlyTaps } from "@/components/early/early-taps";
 import { SlatehourMark } from "@/components/brand/marks";
 import { DEMO_ACCOUNT_KEYS, DEMO_ACCOUNTS } from "@/lib/auth/demo-accounts";
 import { nextForBusiness, safeNextPath } from "@/lib/auth/redirect";
@@ -30,6 +31,7 @@ export default async function SignInPage({
 
   return (
     <>
+      <EarlyTaps />
       <DemoBanner />
       <main className="mx-auto max-w-form px-4 py-16 md:py-24">
         <SlatehourMark className="size-8 text-mark" />

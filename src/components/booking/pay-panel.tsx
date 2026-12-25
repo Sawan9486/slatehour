@@ -163,7 +163,11 @@ export function PayPanel(props: PayPanelProps) {
     <div className="flex flex-col gap-2">
       <button
         type="button"
-        onClick={pay}
+        data-early="pay"
+        onClick={(e) => {
+          e.preventDefault();
+          void pay();
+        }}
         disabled={phase === "opening"}
         aria-busy={phase === "opening"}
         className={buttonClasses("primary", "md", "w-full")}

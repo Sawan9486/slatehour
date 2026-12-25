@@ -129,6 +129,28 @@ test("a deposit booking is held on the pay page; another browser sees nothing", 
   await other.close();
 });
 
+test("a tap on Pay before the scripts are there opens Checkout once", async ({ page }) => {
+  await stubCheckout(page);
+  await bookDeposit(page, 9);
+  let release = () => {};
+  const go = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await go;
+    await route.continue().catch(() => {});
+  });
+  let started = 0;
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.headers()["next-action"]) started += 1;
+  });
+  await page.reload({ waitUntil: "commit" });
+  const pay = page.getByRole("button", { name: "Pay $60 deposit" });
+  await pay.click();
+  await expect(pay).toHaveAttribute("data-tapped", "");
+  expect(started).toBe(0);
+  release();
+  await expect(page.getByText("Confirming your payment…")).toBeVisible();
+});
+
 test("Checkout success shows Confirming; only the order.paid webhook confirms", async ({
   page,
   request,

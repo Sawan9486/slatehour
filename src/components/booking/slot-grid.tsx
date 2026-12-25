@@ -100,7 +100,7 @@ function PartGroup({
   justTaken: string[];
 }) {
   const items = slots.map((s) => ({ value: s.time, disabled: justTaken.includes(s.time) }));
-  const { itemProps } = useRovingRadio(items, value, onChange);
+  const { itemProps } = useRovingRadio(items, value, onChange, "when");
   return (
     <div className="flex flex-col gap-2">
       <h3 id={id} className="font-sans text-sm font-medium text-ink-muted">

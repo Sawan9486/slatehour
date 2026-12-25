@@ -32,6 +32,8 @@ export function DateStrip({
     days.map((d) => ({ value: d.iso, disabled: d.state !== "open" })),
     value,
     onChange,
+    // One name for days and times: a day tapped after a time drops the time, as it always does.
+    "when",
   );
   return (
     <div className="-mx-4 overflow-x-auto px-4 pt-2 pb-2 sm:mx-0 sm:px-0">

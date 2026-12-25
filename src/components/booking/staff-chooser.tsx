@@ -34,10 +34,15 @@ export function StaffChooser({
     { value: ANYONE, disabled: false },
     ...staff.map((s) => ({ value: s.id, disabled: s.disabled })),
   ];
-  const { itemProps } = useRovingRadio(items, value, (v) => {
-    setValue(v);
-    onChange?.(v);
-  });
+  const { itemProps } = useRovingRadio(
+    items,
+    value,
+    (v) => {
+      setValue(v);
+      onChange?.(v);
+    },
+    "staff",
+  );
   const labelId = `staff-${staff.map((s) => s.id).join("-")}`;
 
   return (

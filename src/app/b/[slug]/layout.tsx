@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { TenantFooter } from "@/components/booking/tenant-footer";
+import { EarlyTaps } from "@/components/early/early-taps";
 import { DemoBanner } from "@/components/ui/demo-banner";
 import { tenantCopy } from "@/lib/tenancy/copy";
 import { getTenantBySlug } from "@/lib/tenancy/resolve-tenant";
@@ -26,6 +27,7 @@ export default async function TenantLayout({
       data-tenant={tenant.slug}
       style={{ "--tenant-accent": tenant.accentHex } as CSSProperties}
     >
+      <EarlyTaps />
       <DemoBanner />
       <div className="flex-1">{children}</div>
       <TenantFooter slug={tenant.slug} note={copy.footerNote} />

@@ -100,6 +100,7 @@ export function TimeOffPanel({
 
       <form
         key={formKey}
+        data-early="form"
         onSubmit={submitKeeping(action)}
         className="flex max-w-form flex-col gap-4"
         noValidate

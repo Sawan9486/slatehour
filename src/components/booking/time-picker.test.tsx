@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { stripDays } from "@/lib/public/time-picker";
 import { rememberTaken, takenStarts, TAKEN_TTL_MS } from "./taken-times";
@@ -113,6 +113,32 @@ describe("TimePicker", () => {
       to: "2027-01-03",
     });
     expect(screen.getByRole("radio", { name: /9:00 AM Central Time/ })).toBeTruthy();
+  });
+
+  it("keeps a time chosen in the same moment as a person, though their list writes it otherwise", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          timezone: ZONE,
+          slots: [{ start: "2026-12-22T10:00:00.000-06:00", staffId: DANA, staffName: "Dana" }],
+        }),
+      ),
+    );
+    render(<TimePicker {...props()} />);
+    // As the early taps are handed over: both before the person's times are there.
+    act(() => {
+      screen.getByRole("radio", { name: /^Dana/ }).click();
+      screen.getByRole("radio", { name: /10:00 AM/ }).click();
+    });
+    await waitFor(() =>
+      expect(screen.getByRole("radio", { name: /10:00 AM/ }).getAttribute("aria-checked")).toBe(
+        "true",
+      ),
+    );
+    expect(screen.getAllByRole("link", { name: "Continue" })[0]!.getAttribute("href")).toContain(
+      `staffId=${DANA}`,
+    );
   });
 
   it("says so when the times can't be loaded", async () => {
