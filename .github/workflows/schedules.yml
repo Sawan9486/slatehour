@@ -1,0 +1,56 @@
+# The only scheduler (docs/PRD.md F11): Vercel's free cron runs once a day
+# at most, so GitHub calls the app's job routes instead. Free on a public repository.
+#
+# GitHub may start a run late or skip one, and turns schedules off after 60 days without a commit.
+# Every job looks at what is due rather than at the clock, so the next run catches up; the
+# outbox in the dashboard shows when each job last ran.
+#
+# Repository secrets: APP_URL (the live https address) and CRON_SECRET (the same value as in Vercel).
+name: Scheduled jobs
+
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly: reminders, expire-holds
+    - cron: "0 9 * * *" # nightly: reset-demo (3:00 or 4:00 AM in Austin)
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run now
+        required: true
+        type: choice
+        options: [reminders, expire-holds, reset-demo]
+
+permissions:
+  contents: read
+
+# One at a time, never cut short: a waiting run starts when this one ends.
+concurrency:
+  group: scheduled-jobs
+  cancel-in-progress: false
+
+jobs:
+  call:
+    name: Call the app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run the jobs due
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          PICKED: ${{ inputs.job }}
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          case "$SCHEDULE" in
+            "17 * * * *") jobs="reminders expire-holds" ;;
+            "0 9 * * *") jobs="reset-demo" ;;
+            *) jobs="$PICKED" ;;
+          esac
+          failed=0
+          for job in $jobs; do
+            JOB="$job" ./scripts/call-job.sh || failed=1
+          done
+          exit "$failed"

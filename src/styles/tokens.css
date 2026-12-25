@@ -1,0 +1,129 @@
+/*
+ * Slatehour design tokens. The only file in src/ allowed to hold color literals.
+ * Source: docs/DESIGN.md sections 3 to 5. Tailwind's theme is mapped onto these in globals.css.
+ * Contrast ratios are computed (src/lib/contrast.ts) and shown on /styleguide; tests guard the text pairs.
+ */
+
+:root {
+  /* Base */
+  --paper: #f4f7fb;
+  --paper-raised: #ffffff;
+  --paper-sunk: #e6ecf4;
+  --rule: #d3dce8; /* decorative only: 1.29:1 on paper */
+  --border-input: #6f7d92;
+  --ink: #152033;
+  --ink-muted: #4a586d;
+  --ink-faint: #74819a;
+  --primary: #2450c8;
+  --primary-deep: #1b3e9e;
+  --primary-wash: #dde7ff;
+  --mark: #c93a14;
+  --on-dark: #ffffff;
+
+  /* Semantic */
+  --success: #0b7a4b;
+  --success-wash: #d5f3e3;
+  --warning: #8f5200;
+  --warning-wash: #ffecc2;
+  --error: #c0212f;
+  --error-wash: #fde0e2;
+  --info: #1d3a5f;
+  --info-wash: #ffe9b8;
+
+  /* The dashboard's dark side menu (see .on-rail below). */
+  --rail: #1c2b45;
+  --rail-ink: #c9d4e6;
+  --rail-ink-current: #ffffff;
+  --rail-current: #2f4468;
+  --rail-mark: #ffb52e;
+  --rail-error: #ffb3b8;
+
+  /* Staff colours on the calendar: a wash for the block and an edge that reaches 3:1 on it.
+     Given out in a stable order (lib/dashboard/staff-colors.ts); the sixth person repeats. */
+  --staff-1: #2450c8;
+  --staff-1-wash: #dfe9ff;
+  --staff-2: #e0592a;
+  --staff-2-wash: #ffe3d6;
+  --staff-3: #0f8a5f;
+  --staff-3-wash: #d6f3e6;
+  --staff-4: #b07600;
+  --staff-4-wash: #fff0c4;
+  --staff-5: #7d4fc9;
+  --staff-5-wash: #eadffb;
+
+  /* Chart bars; the current day or period uses --primary. */
+  --chart: #5f86e0;
+
+  /* Tenant accents. Platform chrome falls back to primary; tenant pages override these two. */
+  --tenant-accent: var(--primary);
+  --tenant-accent-deep: var(--primary-deep);
+  --tenant-wash: var(--primary-wash);
+
+  /* Shadow color is ink at low alpha, so shadows stay tied to the palette. */
+  --shadow-1: 0 1px 0 rgb(21 32 51 / 0.06), 0 1px 3px rgb(21 32 51 / 0.08);
+  --shadow-2: 0 12px 32px rgb(21 32 51 / 0.14);
+
+  /* Radius: nothing above 8px, no pills. */
+  --radius-0: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+
+  /* Spacing scale, 4px base. */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* Motion: 150 to 250ms, ease-out. Turned off under prefers-reduced-motion in globals.css. */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 250ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* Tenant scopes: the hand-picked values for the two demo tenants (used by /styleguide). */
+.tenant-juniper-row {
+  --tenant-accent: #b43b28;
+  --tenant-accent-deep: #923020;
+  --tenant-wash: #f3e0dd;
+}
+
+.tenant-stonecrop {
+  --tenant-accent: #0f6e6a;
+  --tenant-accent-deep: #0c5956;
+  --tenant-wash: #d9e8e7;
+}
+
+/* The dark side menu: the same components, with the surface and text tokens turned over. The
+   focus ring is the amber mark, drawn inside so the menu's edge never clips it. */
+.on-rail {
+  --paper-raised: var(--rail);
+  --paper-sunk: var(--rail-current);
+  --rule: var(--rail-current);
+  --border-input: var(--rail-ink);
+  --ink: var(--rail-ink-current);
+  --ink-muted: var(--rail-ink);
+  --error: var(--rail-error);
+  --focus-color: var(--rail-mark);
+  --focus-offset: -2px;
+}
+
+/* Tenant pages (/b/[slug]) set only --tenant-accent, from tenants.accent_hex. The deeper hover
+   shade and the wash are derived from it. The formula is fitted to the two hand-picked sets above:
+   within 1 (deep) and 6 (wash) of each sRGB channel. src/lib/tenant-colors.ts mirrors it, and
+   its test compares the results with those sets and checks contrast. */
+.tenant-derived {
+  --tenant-accent-deep: color-mix(in srgb, var(--tenant-accent) 81%, black);
+  --tenant-wash: color-mix(in srgb, var(--tenant-accent) 16%, white);
+}

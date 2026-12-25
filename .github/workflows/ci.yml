@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Required by src/env.ts. The database URL is deliberately fake here: `next build` must not need
+  # a database. Jobs that do need one start their own and set real URLs with scripts/with-db.mjs.
+  NEXT_PUBLIC_APP_URL: http://localhost:3200
+  DATABASE_URL: postgres://ci_fake_role:ci_fake_password@db.invalid:5432/ci_fake
+  # Fake too; jobs with a database get a generated one from pnpm db:up through with-db.
+  BETTER_AUTH_SECRET: ci-fake-better-auth-secret-not-used-for-real
+  BETTER_AUTH_TELEMETRY: "0"
+
+jobs:
+  check:
+    name: Typecheck, lint, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # version from package.json "packageManager"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      - run: pnpm build
+
+  integration:
+    name: Database (Postgres 17, row security, integration tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Generates throwaway passwords into .local/ inside the job, starts postgres:17 from
+      # docker-compose.yml and creates the roles and the slatehour and slatehour_test databases.
+      - run: pnpm db:up
+      # Migrations on an empty database, as the owner role (not a superuser).
+      - run: pnpm with-owner-db pnpm db:migrate
+      # The migrated database must match a fresh build of db/migrations: constraints, indexes,
+      # policies, grants and the applied migration hashes (an applied migration edited later).
+      - run: pnpm with-owner-db pnpm db:check
+      - run: pnpm with-test-db pnpm test:int
+      - if: always()
+        run: docker compose down --volumes
+
+  e2e:
+    name: Browser tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: check
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # The build uses the fake DATABASE_URL above: it must not need a database. Pages made at
+      # build time (home, styleguide, 404) take the demo banner from DEMO_MODE here.
+      - run: pnpm build
+        env:
+          DEMO_MODE: "true"
+      # Throwaway passwords and a local PG17; the global setup rebuilds and seeds slatehour_test.
+      - run: pnpm db:up
+      - run: pnpm with-test-db pnpm test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+      - if: always()
+        run: docker compose down --volumes

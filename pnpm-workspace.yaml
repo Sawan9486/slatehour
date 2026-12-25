@@ -1,0 +1,8 @@
+allowBuilds:
+  esbuild: false
+
+# domutils 3.x has three advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr,
+# GHSA-qx47-vpjg-465w), fixed in 4.1.0. Reached only through @react-email/render > html-to-text >
+# htmlparser2; scoped to that one edge.
+overrides:
+  htmlparser2>domutils: 4.1.2

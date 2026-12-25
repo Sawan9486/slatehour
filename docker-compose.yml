@@ -1,0 +1,44 @@
+# Local Postgres for development and tests (docs/ARCHITECTURE.md section 9).
+# Start with `pnpm db:up`: it creates the passwords in .local/ first. Never `docker compose down -v`
+# by hand unless you mean to throw the data away.
+name: slatehour
+
+services:
+  db:
+    image: postgres:17
+    container_name: slatehour-db
+    # Reachable from this machine only, on 5433 so it never meets another project's 5432.
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      # The superuser is used once, by scripts/db-setup.mjs, to create the owner role and the two
+      # databases. Its password is generated into .local/ and never appears in git or logs.
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_superuser_password
+    secrets:
+      - postgres_superuser_password
+    volumes:
+      - slatehour-pgdata:/var/lib/postgresql/data
+    networks:
+      - slatehour-net
+    mem_limit: 384m
+    restart: "no"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+secrets:
+  postgres_superuser_password:
+    file: ./.local/postgres-superuser-password
+
+volumes:
+  slatehour-pgdata:
+    name: slatehour-pgdata
+
+networks:
+  slatehour-net:
+    name: slatehour-net

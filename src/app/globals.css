@@ -1,0 +1,274 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/*
+ * Tailwind's default theme is replaced, not extended: every namespace below is reset first,
+ * so default palette, radius, shadow, spacing and font-size classes generate no CSS.
+ * tests/unit/tailwind-theme.test.ts proves it.
+ */
+@theme inline {
+  --*: initial;
+
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-rule: var(--rule);
+  --color-border-input: var(--border-input);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-primary: var(--primary);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-wash: var(--primary-wash);
+  --color-mark: var(--mark);
+  --color-on-dark: var(--on-dark);
+  --color-success: var(--success);
+  --color-success-wash: var(--success-wash);
+  --color-warning: var(--warning);
+  --color-warning-wash: var(--warning-wash);
+  --color-error: var(--error);
+  --color-error-wash: var(--error-wash);
+  --color-info: var(--info);
+  --color-info-wash: var(--info-wash);
+  --color-rail: var(--rail);
+  --color-rail-current: var(--rail-current);
+  --color-rail-mark: var(--rail-mark);
+  --color-staff-1: var(--staff-1);
+  --color-staff-1-wash: var(--staff-1-wash);
+  --color-staff-2: var(--staff-2);
+  --color-staff-2-wash: var(--staff-2-wash);
+  --color-staff-3: var(--staff-3);
+  --color-staff-3-wash: var(--staff-3-wash);
+  --color-staff-4: var(--staff-4);
+  --color-staff-4-wash: var(--staff-4-wash);
+  --color-staff-5: var(--staff-5);
+  --color-staff-5-wash: var(--staff-5-wash);
+  --color-chart: var(--chart);
+  --color-accent: var(--tenant-accent);
+  --color-accent-deep: var(--tenant-accent-deep);
+  --color-accent-wash: var(--tenant-wash);
+
+  --spacing-0: var(--space-0);
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-10: var(--space-10);
+  --spacing-12: var(--space-12);
+  --spacing-16: var(--space-16);
+  --spacing-20: var(--space-20);
+  --spacing-24: var(--space-24);
+  --spacing-32: var(--space-32);
+
+  /* Fixed layout widths from DESIGN.md section 5 and 7. */
+  --container-prose: 68ch;
+  --container-form: 560px;
+  --container-flow: 640px;
+  --container-email: 600px;
+  --container-home: 1120px;
+  --container-page: 1280px;
+  --container-rail: 224px;
+  --container-ledger: 360px;
+  --container-ledger-tablet: 300px;
+
+  --radius-0: var(--radius-0);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-md: 1.125rem;
+  --text-md--line-height: 1.75rem;
+  --text-lg: 1.375rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 2.125rem;
+  --text-2xl: 2.25rem;
+  --text-2xl--line-height: 2.625rem;
+  --text-3xl: 3rem;
+  --text-3xl--line-height: 3.375rem;
+  --text-4xl: 4rem;
+  --text-4xl--line-height: 4.25rem;
+
+  --tracking-small-caps: 0.04em;
+
+  --ease-out: var(--ease-out);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Phones: whatever gets the focus stops above the dashboard's fixed tab bar, not behind it. */
+  @media (width < 64rem) {
+    html:has([data-tab-bar]) {
+      scroll-padding-bottom: 5rem;
+    }
+  }
+
+  body {
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-newsreader), ui-serif, Georgia, serif;
+    font-optical-sizing: auto;
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  /* The heading rule: no heading or big text (24px and up) ends with one word alone, or
+     breaks inside a phrase. Balance evens the lines; components/ui/keep.tsx keeps phrases whole.
+     Lead text (18 and 22px paragraphs) gets pretty, which avoids a lone last word. */
+  h1,
+  h2,
+  h3,
+  h4,
+  :where(.text-xl, .text-2xl, .text-3xl, .text-4xl) {
+    text-wrap: balance;
+  }
+
+  :where(p.text-md, p.text-lg) {
+    text-wrap: pretty;
+  }
+
+  /* Focus ring on every interactive element: accent on tenant pages, primary elsewhere,
+     amber on the dark side menu. */
+  :focus-visible {
+    outline: 2px solid var(--focus-color, var(--tenant-accent));
+    outline-offset: var(--focus-offset, 2px);
+  }
+
+  ::selection {
+    background: var(--primary-wash);
+    color: var(--ink);
+  }
+
+  table,
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Same ring as :focus-visible, for forcing focus on /styleguide. */
+@utility focus-ring {
+  outline: 2px solid var(--focus-color, var(--tenant-accent));
+  outline-offset: var(--focus-offset, 2px);
+}
+
+/* Disabled but not busy: a loading button keeps its colors. */
+@custom-variant idle-disabled (&:disabled:not([aria-busy="true"]));
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The "Canceled" stamp's own cut, loaded only where it is used. */
+@utility font-stamp {
+  font-family: var(--font-newsreader-italic), ui-serif, Georgia, serif;
+  font-style: italic;
+}
+
+@utility small-caps {
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--tracking-small-caps);
+}
+
+@utility hatch {
+  background-image: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 6px);
+}
+
+@utility hatch-fine {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--border-input) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* Ruled diary page, used by the 404 and the outbox empty state. */
+@utility ruled-page {
+  background-color: var(--paper-raised);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 23px, var(--rule) 23px 24px);
+}
+
+/* Cover placeholder: quarter-hour rules across the tenant wash, like an appointment book page. */
+@utility cover-rules {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The only keyframes, each listed in DESIGN.md section 10: dialog, side panel and toast
+   enter/exit, the "just taken" fade, and the loading spinner. Reduced motion stops them all
+   (rule above); the spinner then stays still. */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+}
+@keyframes panel-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
