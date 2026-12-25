@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type KeyboardEvent, type MouseEvent } from "react";
+import { useEarly } from "@/components/early/use-early";
 
 /**
  * Keyboard model for a radiogroup (WAI-ARIA APG): one tab stop on the checked item (or the
@@ -12,8 +13,9 @@ export function useRovingRadio<T extends { value: string; disabled?: boolean }>(
   value: string | undefined,
   onChange: (value: string) => void,
   /** Keeps a tap made before the page works (components/early): the last one per name. */
-  early?: string,
+  early: string,
 ) {
+  const kept = useEarly(early);
   const refs = useRef(new Map<string, HTMLElement>());
   const enabled = items.filter((i) => !i.disabled);
   const tabStop = enabled.some((i) => i.value === value) ? value : enabled[0]?.value;
@@ -45,7 +47,7 @@ export function useRovingRadio<T extends { value: string; disabled?: boolean }>(
       "aria-checked": checked,
       "aria-disabled": item.disabled || undefined,
       tabIndex: item.value === tabStop ? 0 : -1,
-      "data-early": early,
+      ...kept,
       onClick: (e: MouseEvent) => {
         e.preventDefault(); // answered: the early-tap script leaves it alone
         if (!item.disabled) onChange(item.value);

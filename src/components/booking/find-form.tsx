@@ -4,6 +4,7 @@
 // whether the address has bookings.
 
 import { useActionState } from "react";
+import { useEarly } from "@/components/early/use-early";
 import type { FindState } from "@/app/b/[slug]/find/actions";
 import { submitKeeping } from "@/components/dashboard/submit-keeping";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ export function FindForm({
   /** Styleguide only: show this answer. */
   preview?: FindState;
 }) {
+  const early = useEarly("form");
   const [state, dispatch, pending] = useActionState(action, preview);
 
   if (state?.answer === "sent") {
@@ -44,12 +46,7 @@ export function FindForm({
   }
   const problem = state?.answer === "limited" || state?.answer === "error" ? state.answer : null;
   return (
-    <form
-      data-early="form"
-      onSubmit={submitKeeping(dispatch)}
-      noValidate
-      className="flex flex-col gap-5"
-    >
+    <form {...early} onSubmit={submitKeeping(dispatch)} noValidate className="flex flex-col gap-5">
       <p>Enter your email and we&apos;ll send links to your upcoming appointments.</p>
       {problem ? (
         <p role="alert" className="border-l-3 border-error bg-error-wash px-4 py-3 text-sm">

@@ -6,6 +6,7 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
+import { useEarly } from "@/components/early/use-early";
 import { saveWeekAction, type SaveState } from "@/app/dashboard/[slug]/settings-actions";
 import { Button } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
@@ -38,6 +39,7 @@ export function WeekEditor({
   const toast = useToast();
   const [rows, setRows] = useState<Row[]>(() => ranges.map((r, i) => ({ key: i, ...r })));
   const [nextKey, setNextKey] = useState(ranges.length);
+  const early = useEarly("form");
   const [state, action, pending] = useActionState<SaveState | null, FormData>(
     async (_prev, form) => {
       const r = await saveWeekAction(slug, staffId, kind, form);
@@ -90,12 +92,7 @@ export function WeekEditor({
   }
 
   return (
-    <form
-      data-early="form"
-      onSubmit={submitKeeping(action)}
-      className="flex flex-col gap-4"
-      noValidate
-    >
+    <form {...early} onSubmit={submitKeeping(action)} className="flex flex-col gap-4" noValidate>
       {state && !state.ok ? <FormProblem on={state}>{state.message}</FormProblem> : null}
       <ul className="flex flex-col border-t border-rule">
         {WEEKDAYS.map(([day, name]) => {

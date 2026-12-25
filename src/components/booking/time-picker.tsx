@@ -71,7 +71,7 @@ export function TimePicker(props: TimePickerProps) {
     return zone && zone !== tenantZone && zoneName(zone) !== zoneName(tenantZone) ? zone : null;
   }, [mounted, tenantZone]);
 
-  // Times this tab was told were just taken stay hidden, whatever a cached answer says.
+  // Times this tab was told were just taken can't be chosen, whatever a cached answer says.
   const hidden = useMemo(
     () => (mounted ? takenStarts(slug, serviceId, staffId) : new Set<string>()),
     [mounted, slug, serviceId, staffId],
@@ -109,12 +109,11 @@ export function TimePicker(props: TimePickerProps) {
   }, [staffId, cache, failed, days, serviceId, slug]);
 
   const displayZone = showLocal && browserZone ? browserZone : tenantZone;
+  const listed = load.state === "ready" ? load.slots : load.previous;
+  const isTaken = (s: PickerSlot) => hidden.has(new Date(s.start).toISOString());
   const slots = useMemo(
-    () =>
-      (load.state === "ready" ? load.slots : load.previous).filter(
-        (s) => !hidden.has(new Date(s.start).toISOString()),
-      ),
-    [load, hidden],
+    () => listed.filter((s) => !hidden.has(new Date(s.start).toISOString())),
+    [listed, hidden],
   );
   const byDay = useMemo(() => {
     const map = new Map<string, PickerSlot[]>();
@@ -141,7 +140,8 @@ export function TimePicker(props: TimePickerProps) {
     state: byDay.has(d.iso) ? "open" : "no-times",
   }));
 
-  const daySlots = day ? (byDay.get(day) ?? []) : [];
+  // With the taken ones: they are known only in the browser, and taking them out would move the rest.
+  const daySlots = day ? listed.filter((s) => dayOf(s.start, tenantZone) === day) : [];
   // One grid per date in the zone shown: seen from India, a salon's afternoon is already the next
   // day there, and one working day can fall on two dates.
   const dates: { iso: string; label: string; slots: Slot[]; starts: Map<string, string> }[] = [];
@@ -160,6 +160,7 @@ export function TimePicker(props: TimePickerProps) {
       label: clockOf(s.start, displayZone),
       staffName: s.staffName,
       staffInitial: props.staff.find((p) => p.id === s.staffId)?.initial,
+      gone: isTaken(s),
     });
   }
   const displayZoneName = showLocal && browserZone ? zoneName(browserZone) : props.tenantZoneLabel;
@@ -204,21 +205,29 @@ export function TimePicker(props: TimePickerProps) {
             setStart(undefined);
           }}
         />
-        <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted">
-          <span>Times in {displayZoneName}.</span>
-          {showLocal && browserZone ? (
-            <span>The days above are in {props.tenantZoneLabel}.</span>
-          ) : null}
-          {browserZone ? (
-            <button
-              type="button"
-              onClick={() => setShowLocal((v) => !v)}
-              className="min-h-12 text-accent underline underline-offset-4 hover:text-accent-deep md:min-h-10"
-            >
-              {showLocal ? `Show in ${props.tenantZoneLabel}` : `Show in ${zoneName(browserZone)}?`}
-            </button>
-          ) : null}
-        </p>
+        {/* The visitor's own zone is known only in the browser. Its button has its place from the
+            start, so the times below never move under a finger. */}
+        <div className="flex flex-col text-sm text-ink-muted md:min-h-10 md:flex-row md:flex-wrap md:items-center md:gap-x-2">
+          <p>
+            <span>Times in {displayZoneName}.</span>
+            {showLocal && browserZone ? (
+              <span> The days above are in {props.tenantZoneLabel}.</span>
+            ) : null}
+          </p>
+          <div className="-mb-4 min-h-12 md:mb-0 md:min-h-0">
+            {browserZone ? (
+              <button
+                type="button"
+                onClick={() => setShowLocal((v) => !v)}
+                className="min-h-12 text-left text-accent underline underline-offset-4 hover:text-accent-deep md:min-h-10"
+              >
+                {showLocal
+                  ? `Show in ${props.tenantZoneLabel}`
+                  : `Show in ${zoneName(browserZone)}?`}
+              </button>
+            ) : null}
+          </div>
+        </div>
       </div>
 
       <section aria-labelledby="times-heading" className="flex flex-col gap-4">

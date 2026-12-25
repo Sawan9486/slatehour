@@ -198,7 +198,7 @@ Each page is built differently. No two consecutive sections share the same struc
 **Time picker (`/b/{slug}/book/{serviceId}`)**
 - Top: selected service summary in one ruled line (name, duration, price, change link).
 - Staff chooser row, then the date strip (dates in Newsreader, weekdays in small caps), then slots grouped Morning / Afternoon / Evening in a 4-column ticket grid (3 on mobile).
-- Time zone line under the strip: "Times in Central Time (Austin)" with the toggle (F20).
+- Time zone line under the strip: "Times in Central Time (Austin)" with the toggle (F20). The toggle depends on the visitor's browser, so its place is kept from the start: nothing on the page moves when it appears. For the same reason a time that was just taken stays in its place, struck through.
 - Mobile: sticky bottom bar with the chosen time and "Continue".
 - A person, day or time tapped before the scripts have loaded gets an accent outline at once and is chosen as soon as the page runs.
 

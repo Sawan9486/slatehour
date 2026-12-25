@@ -10,6 +10,7 @@ import {
   deleteTimeOffAction,
   type TimeOffState,
 } from "@/app/dashboard/[slug]/settings-actions";
+import { useEarly } from "@/components/early/use-early";
 import { Button } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
 import { Checkbox } from "@/components/ui/choice";
@@ -44,6 +45,7 @@ export function TimeOffPanel({
   const [allDay, setAllDay] = useState(true);
   const [formKey, setFormKey] = useState(0);
   const [removing, startRemove] = useTransition();
+  const early = useEarly("form");
   const [state, action, pending] = useActionState<TimeOffState | null, FormData>(
     async (_prev, form) => {
       const r = await addTimeOffAction(slug, staffId, form);
@@ -100,7 +102,7 @@ export function TimeOffPanel({
 
       <form
         key={formKey}
-        data-early="form"
+        {...early}
         onSubmit={submitKeeping(action)}
         className="flex max-w-form flex-col gap-4"
         noValidate

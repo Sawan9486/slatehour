@@ -5,6 +5,7 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
+import { useEarly } from "@/components/early/use-early";
 import { saveSettingsAction, type SettingsState } from "@/app/dashboard/[slug]/settings/actions";
 import { Button } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
@@ -42,6 +43,7 @@ export function SettingsForm({
 }) {
   const router = useRouter();
   const toast = useToast();
+  const early = useEarly("form");
   const [state, action, pending] = useActionState<SettingsState | null, FormData>(
     async (_prev, form) => {
       const r = await saveSettingsAction(slug, form);
@@ -57,7 +59,7 @@ export function SettingsForm({
 
   return (
     <form
-      data-early="form"
+      {...early}
       onSubmit={submitKeeping(action)}
       className="flex max-w-form flex-col gap-10"
       noValidate

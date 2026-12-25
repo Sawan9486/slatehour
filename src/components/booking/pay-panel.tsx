@@ -11,6 +11,7 @@ import {
   type CheckoutOptions,
   type RazorpayConstructor,
 } from "@/components/payments/load-checkout";
+import { useEarly } from "@/components/early/use-early";
 import { buttonClasses } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { CreditCard } from "@/components/ui/icons";
@@ -48,6 +49,7 @@ const POLL_FOR_MS = 20_000;
 export function PayPanel(props: PayPanelProps) {
   const [phase, setPhase] = useState<Phase>(props.preview ?? "idle");
   const [message, setMessage] = useState<string | null>(null);
+  const early = useEarly("pay");
   const polling = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
@@ -163,7 +165,7 @@ export function PayPanel(props: PayPanelProps) {
     <div className="flex flex-col gap-2">
       <button
         type="button"
-        data-early="pay"
+        {...early}
         onClick={(e) => {
           e.preventDefault();
           void pay();

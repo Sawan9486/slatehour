@@ -5,6 +5,7 @@
 // refused time comes back with the nearest open ones to pick from.
 
 import { useActionState, useState } from "react";
+import { useEarly } from "@/components/early/use-early";
 import { createDashboardBooking, type CreateState } from "@/app/dashboard/[slug]/booking-actions";
 import { Button } from "@/components/ui/button";
 import { FormProblem } from "@/components/ui/form-problem";
@@ -57,6 +58,7 @@ export function NewBookingForm({
   const offered = services.filter((s) => s.staffIds.includes(staffId));
   const [serviceId, setServiceId] = useState(offered[0]?.id ?? "");
 
+  const early = useEarly("form");
   const [state, action, pending] = useActionState<CreateState | null, FormData>(
     async (_previous, form) => {
       const r = await createDashboardBooking(slug, form);
@@ -75,12 +77,7 @@ export function NewBookingForm({
     times.unshift({ value: time, label: formatClock(time) });
 
   return (
-    <form
-      data-early="form"
-      onSubmit={submitKeeping(action)}
-      className="flex flex-col gap-5"
-      noValidate
-    >
+    <form {...early} onSubmit={submitKeeping(action)} className="flex flex-col gap-5" noValidate>
       {state && !state.ok ? (
         <FormProblem on={state} className="flex flex-col gap-3">
           <p>{state.message}</p>

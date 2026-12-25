@@ -1,5 +1,4 @@
 import { headers } from "next/headers";
-import { EarlyReplay } from "./early-replay";
 import { EARLY_SCRIPT } from "./script";
 
 /**
@@ -9,14 +8,11 @@ import { EARLY_SCRIPT } from "./script";
 export async function EarlyTaps() {
   const nonce = /'nonce-([^']+)'/.exec((await headers()).get("content-security-policy") ?? "")?.[1];
   return (
-    <>
-      {/* The browser hides a nonce from scripts, so React would see a difference. */}
-      <script
-        nonce={nonce}
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }}
-      />
-      <EarlyReplay />
-    </>
+    // The browser hides a nonce from scripts, so React would see a difference.
+    <script
+      nonce={nonce}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }}
+    />
   );
 }

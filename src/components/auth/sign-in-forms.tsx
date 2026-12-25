@@ -5,6 +5,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { useEarly } from "@/components/early/use-early";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { ChevronRight, LogOut, Mail } from "@/components/ui/icons";
@@ -33,6 +34,8 @@ export function DemoSignIn({
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(preview === "limited" ? LIMITED : null);
 
+  const early = useEarly("sign-in");
+
   async function signIn(key: string, next: string) {
     setBusy(key);
     setMessage(null);
@@ -56,7 +59,7 @@ export function DemoSignIn({
           <li key={a.key} className="border-b border-rule">
             <button
               type="button"
-              data-early="sign-in"
+              {...early}
               onClick={(e) => {
                 e.preventDefault();
                 void signIn(a.key, a.next);
@@ -130,6 +133,8 @@ export function MagicLinkForm({
   const [state, setState] = useState<"idle" | "busy" | "sent">(preview ?? "idle");
   const [message, setMessage] = useState<string | null>(null);
 
+  const early = useEarly("form");
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const email = String(new FormData(event.currentTarget).get("email") ?? "");
@@ -156,12 +161,7 @@ export function MagicLinkForm({
     );
   }
   return (
-    <form
-      data-early="form"
-      onSubmit={(e) => void submit(e)}
-      noValidate={false}
-      className="space-y-4"
-    >
+    <form {...early} onSubmit={(e) => void submit(e)} noValidate={false} className="space-y-4">
       <Input
         id={`${id}-email`}
         name="email"

@@ -81,6 +81,7 @@ async function stubCheckout(page: Page, secret = FAKE_KEYS.RAZORPAY_KEY_SECRET) 
       Razorpay: unknown;
       __sign: (o: string, p: string) => Promise<string>;
       __options?: unknown;
+      __opened?: number;
     };
     w.Razorpay = class {
       private o: Options;
@@ -90,6 +91,7 @@ async function stubCheckout(page: Page, secret = FAKE_KEYS.RAZORPAY_KEY_SECRET) 
       }
       on() {}
       open() {
+        w.__opened = (w.__opened ?? 0) + 1;
         const paymentId = `pay_E2E${Date.now()}`;
         void w.__sign(this.o.order_id, paymentId).then((sig) =>
           this.o.handler({
@@ -102,6 +104,10 @@ async function stubCheckout(page: Page, secret = FAKE_KEYS.RAZORPAY_KEY_SECRET) 
     };
   });
 }
+
+/** How many times this page opened Checkout. */
+const opened = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __opened?: number }).__opened ?? 0);
 
 test("a deposit booking is held on the pay page; another browser sees nothing", async ({
   page,
@@ -149,6 +155,47 @@ test("a tap on Pay before the scripts are there opens Checkout once", async ({ p
   expect(started).toBe(0);
   release();
   await expect(page.getByText("Confirming your payment…")).toBeVisible();
+  expect(await opened(page)).toBe(1);
+});
+
+test("a normal tap on Pay opens Checkout once; so does one while React waits for its script", async ({
+  page,
+}) => {
+  await stubCheckout(page);
+  await bookDeposit(page, 8);
+  const pay = page.getByRole("button", { name: "Pay $60 deposit" });
+  await page.reload({ waitUntil: "networkidle" });
+  await pay.click();
+  await expect(page.getByText("Confirming your payment…")).toBeVisible();
+  // Long enough for a second, late answer to the same tap to show.
+  await page.waitForTimeout(500);
+  expect(await opened(page)).toBe(1);
+
+  let release = () => {};
+  const go = new Promise<void>((resolve) => (release = resolve));
+  let held = 0;
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    if (body.includes("checkout.razorpay.com")) {
+      held += 1;
+      await go;
+    }
+    await route.fulfill({ response, body }).catch(() => {});
+  });
+  await page.reload({ waitUntil: "commit" });
+  await expect
+    .poll(() =>
+      page.evaluate(() => Object.keys(document).some((k) => k.startsWith("__reactContainer"))),
+    )
+    .toBe(true);
+  expect(held).toBeGreaterThan(0);
+  await pay.click();
+  await expect(pay).toHaveAttribute("data-tapped", "");
+  release();
+  await expect(page.getByText("Confirming your payment…")).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await opened(page)).toBe(1);
 });
 
 test("Checkout success shows Confirming; only the order.paid webhook confirms", async ({

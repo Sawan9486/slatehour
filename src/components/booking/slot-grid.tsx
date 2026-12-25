@@ -10,6 +10,8 @@ export type Slot = {
   label: string;
   staffInitial?: string;
   staffName?: string;
+  /** Taken since the list was made: struck through in its place, and not a choice. */
+  gone?: boolean;
 };
 
 const PARTS = [
@@ -99,7 +101,9 @@ function PartGroup({
   showStaff: boolean;
   justTaken: string[];
 }) {
-  const items = slots.map((s) => ({ value: s.time, disabled: justTaken.includes(s.time) }));
+  const items = slots
+    .filter((s) => !s.gone)
+    .map((s) => ({ value: s.time, disabled: justTaken.includes(s.time) }));
   const { itemProps } = useRovingRadio(items, value, onChange, "when");
   return (
     <div className="flex flex-col gap-2">
@@ -107,7 +111,18 @@ function PartGroup({
         {title}
       </h3>
       <div role="radiogroup" aria-labelledby={id} className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-        {slots.map((s, i) => {
+        {slots.map((s) => {
+          if (s.gone) {
+            return (
+              <div
+                key={s.time}
+                aria-hidden="true"
+                className="num flex h-12 items-center justify-center rounded-sm border border-rule text-md font-medium text-ink-muted line-through"
+              >
+                {s.label.replace(/ (AM|PM)$/, "")}
+              </div>
+            );
+          }
           const taken = justTaken.includes(s.time);
           const checked = value === s.time && !taken;
           const name =
@@ -117,7 +132,7 @@ function PartGroup({
           return (
             <div
               key={s.time}
-              {...itemProps(items[i]!)}
+              {...itemProps({ value: s.time, disabled: taken })}
               aria-label={name}
               className={cn(
                 "relative flex h-12 cursor-pointer items-center justify-center gap-2 rounded-sm border select-none",
