@@ -4,7 +4,7 @@ An appointment book for small businesses: branded booking pages, card deposits, 
 
 > **Demo project with fictional data.** Juniper Row Salon and Stonecrop Physical Therapy are made up. Razorpay runs in test mode: no real payments. The demo has no domain, so emails aren't delivered; every one is shown, with its calendar file, in the app's demo outbox.
 
-The live address goes here once the demo is online. Until then it runs on your own machine (below).
+**Live demo: https://slatehour.vercel.app**
 
 - Salon booking page: `/b/juniper-row`
 - Clinic booking page: `/b/stonecrop`
