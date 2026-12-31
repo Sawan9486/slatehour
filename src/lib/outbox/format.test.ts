@@ -19,10 +19,10 @@ describe("outbox formatting", () => {
     expect(ago(now(5), at)).toBe("just now");
   });
 
-  it("late after 2 hours (hourly) or 26 hours (nightly)", () => {
+  it("late after 12 hours (hourly) or 26 hours (nightly)", () => {
     const later = (h: number) => new Date(at.getTime() + h * 3_600_000);
-    expect(isLate("reminders", at, later(2))).toBe(false);
-    expect(isLate("expire-holds", at, later(2.1))).toBe(true);
+    expect(isLate("reminders", at, later(8))).toBe(false);
+    expect(isLate("expire-holds", at, later(12.1))).toBe(true);
     expect(isLate("reset-demo", at, later(25))).toBe(false);
     expect(isLate("reset-demo", at, later(27))).toBe(true);
   });

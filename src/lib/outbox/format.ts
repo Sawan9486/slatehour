@@ -37,9 +37,12 @@ export function ago(then: Date, now: Date): string {
   return `${Math.round(hours / 24)} days ago`;
 }
 
-/** Hourly jobs are late after 2 hours; the nightly reset after 26. */
+/**
+ * The nightly reset is late after 26 hours. The others are asked for every hour, but GitHub starts
+ * free schedules when it has room, sometimes 8 hours apart, so they count as late only after 12.
+ */
 export function isLate(job: string, last: Date, now: Date): boolean {
-  const limitHours = job === "reset-demo" ? 26 : 2;
+  const limitHours = job === "reset-demo" ? 26 : 12;
   return now.getTime() - last.getTime() > limitHours * 3_600_000;
 }
 

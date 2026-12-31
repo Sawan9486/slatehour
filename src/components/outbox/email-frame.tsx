@@ -6,7 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * The email as it arrives: a 600px sheet on a --paper-sunk desk. HTML is shown in a sandboxed
- * iframe via srcdoc (no scripts, no same-origin), with a plain-text switch above it.
+ * iframe via srcdoc (no scripts, no same-origin), with a plain-text switch above it. The page can't
+ * measure a sandboxed email, so the height fits our usual emails; a longer one scrolls.
  */
 export function EmailFrame({
   html,
@@ -48,7 +49,7 @@ export function EmailFrame({
             <div
               role="status"
               aria-label="Loading email"
-              className="flex h-[560px] flex-col gap-4 p-8"
+              className="flex h-[860px] xl:h-[780px] flex-col gap-4 p-8"
             >
               <Skeleton className="h-8 w-32" />
               <Skeleton className="h-4 w-full" />
@@ -60,7 +61,7 @@ export function EmailFrame({
               title={title}
               sandbox=""
               srcDoc={html}
-              className="block h-[560px] w-full border-0"
+              className="block h-[860px] xl:h-[780px] w-full border-0"
             />
           ) : (
             // A scrolling region must be focusable to be read with the keyboard (axe
@@ -70,7 +71,7 @@ export function EmailFrame({
               tabIndex={0}
               role="region"
               aria-label={`${title}, plain text`}
-              className="focus-ring h-[560px] overflow-auto p-6 font-mono text-sm whitespace-pre-wrap"
+              className="focus-ring h-[860px] xl:h-[780px] overflow-auto p-6 font-mono text-sm whitespace-pre-wrap"
             >
               {text}
             </pre>
